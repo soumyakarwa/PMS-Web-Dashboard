@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emkay Capital Builder — Strategy Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #0a0a0a;
+    --white: #f8f7f4;
+    --mid: #6b6b6b;
+    --light: #d8d5cf;
+    --rule: #c8c4bc;
+    --accent: #1a1a1a;
+    --highlight: #2d2d2d;
+    --bar1: #1a1a1a;
+    --bar2: #5a5a5a;
+    --bar3: #999;
+    --bar4: #ccc;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Instrument Sans', sans-serif;
+    background: var(--white);
+    color: var(--black);
+    min-height: 100vh;
+  }
+
+  /* HEADER */
+  .site-header {
+    border-bottom: 1px solid var(--rule);
+    padding: 0 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    background: var(--white);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo-block { display: flex; align-items: baseline; gap: 10px; }
+  .logo-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    letter-spacing: -0.3px;
+    color: var(--black);
+  }
+  .logo-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--mid);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--rule);
+    padding: 2px 7px;
+    border-radius: 2px;
+  }
+
+  .header-right { display: flex; align-items: center; gap: 24px; }
+  .nav-link {
+    font-size: 12px;
+    color: var(--mid);
+    text-decoration: none;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  /* MONTH SELECTOR HERO */
+  .selector-bar {
+    background: var(--black);
+    padding: 32px 48px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+  .selector-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #666;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .selector-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    color: var(--white);
+    line-height: 1;
+  }
+  .selector-title em { font-style: italic; color: #aaa; }
+
+  .month-dropdown-wrap { position: relative; }
+  select.month-select {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--white);
+    border: 1px solid #444;
+    padding: 10px 40px 10px 16px;
+    border-radius: 3px;
+    appearance: none;
+    -webkit-appearance: none;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+    min-width: 180px;
+  }
+  select.month-select option { background: #1a1a1a; color: var(--white); }
+  .dropdown-arrow {
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+    color: #888;
+    font-size: 10px;
+  }
+
+  /* MAIN GRID */
+  .main {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 48px 48px 80px;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--rule);
+  }
+
+  /* TOP STACKED ROWS */
+  .top-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+  .top-cell {
+    background: var(--white);
+    padding: 28px 32px 32px;
+  }
+  .cell-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 20px;
+  }
+
+  /* STACKED BAR */
+  .stacked-bar-container { margin-bottom: 0; }
+  .stacked-bar {
+    display: flex;
+    height: 40px;
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+  .bar-segment {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--white);
+    transition: all 0.3s ease;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .bar-segment.dark { color: var(--white); }
+  .bar-segment.light { color: #1a1a1a; }
+
+  .bar-legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+  }
+  .legend-chip {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .legend-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 1px;
+    flex-shrink: 0;
+  }
+  .legend-name {
+    font-size: 11px;
+    color: var(--mid);
+  }
+
+  /* TOP HOLDINGS */
+  .holdings-list { display: flex; flex-direction: column; }
+  .holding-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 11px 0;
+    border-bottom: 1px solid #ebe8e2;
+  }
+  .holding-row:last-child { border-bottom: none; }
+  .holding-left { display: flex; align-items: baseline; gap: 12px; }
+  .holding-rank {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--light);
+    width: 16px;
+    flex-shrink: 0;
+  }
+  .holding-name { font-size: 13px; font-weight: 500; }
+  .holding-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+    background: var(--black);
+    color: var(--white);
+    padding: 2px 8px;
+    border-radius: 2px;
+    letter-spacing: 0.04em;
+  }
+
+  /* PERFORMANCE */
+  .perf-section { margin-bottom: 48px; }
+  .perf-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .toggle-group {
+    display: flex;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .toggle-btn {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--mid);
+    transition: all 0.15s;
+  }
+  .toggle-btn.active {
+    background: var(--black);
+    color: var(--white);
+  }
+
+  /* PERFORMANCE TABLE */
+  .perf-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .perf-table th {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mid);
+    text-align: right;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--rule);
+    font-weight: 400;
+  }
+  .perf-table th:first-child { text-align: left; }
+  .perf-table td {
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    padding: 14px 12px;
+    text-align: right;
+    border-bottom: 1px solid #ebe8e2;
+  }
+  .perf-table td:first-child {
+    text-align: left;
+    font-family: 'Instrument Sans', sans-serif;
+    font-weight: 600;
+    font-size: 13px;
+    font-style: normal;
+  }
+  .perf-table tr.benchmark td { color: var(--mid); font-size: 11px; }
+  .perf-table .positive { color: #2a6e2a; }
+  .perf-table .negative { color: #8b1a1a; }
+  .perf-table .outperform { font-weight: 500; }
+
+  /* CHART */
+  .perf-chart { display: none; }
+  .perf-chart.visible { display: block; }
+  .perf-table-wrap { display: block; }
+  .perf-table-wrap.hidden { display: none; }
+
+  .chart-bars {
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 180px;
+    padding: 16px 0 0;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 12px;
+    position: relative;
+  }
+  .chart-zero {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    border-top: 1px solid var(--rule);
+  }
+  .chart-group {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    justify-content: center;
+  }
+  .chart-bar {
+    width: 12px;
+    border-radius: 1px 1px 0 0;
+    transition: opacity 0.2s;
+    cursor: default;
+    position: relative;
+  }
+  .chart-bar:hover { opacity: 0.7; }
+  .chart-bar.neg { border-radius: 0 0 1px 1px; }
+  .chart-labels {
+    display: flex;
+    gap: 2px;
+  }
+  .chart-label {
+    flex: 1;
+    text-align: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    color: var(--mid);
+    padding-top: 8px;
+    letter-spacing: 0.06em;
+  }
+  .chart-legend {
+    display: flex;
+    gap: 20px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #ebe8e2;
+  }
+  .chart-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    color: var(--mid);
+  }
+  .chart-legend-swatch {
+    width: 20px;
+    height: 3px;
+    border-radius: 1px;
+  }
+
+  /* COMMENTARY */
+  .commentary-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    margin-bottom: 48px;
+  }
+  .commentary-cell {
+    background: var(--white);
+    padding: 32px 32px 36px;
+  }
+  .commentary-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 20px;
+    margin-bottom: 20px;
+    line-height: 1.2;
+  }
+  .commentary-body {
+    font-size: 13px;
+    line-height: 1.8;
+    color: #2a2a2a;
+  }
+  .commentary-body p { margin-bottom: 12px; }
+  .commentary-body p:last-child { margin-bottom: 0; }
+
+  .contributor-block { margin-top: 24px; padding-top: 24px; border-top: 1px solid #ebe8e2; }
+  .contrib-row { display: flex; justify-content: space-between; margin-bottom: 12px; }
+  .contrib-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 10px;
+  }
+  .contrib-item { margin-bottom: 10px; }
+  .contrib-name { font-size: 12px; font-weight: 600; margin-bottom: 2px; }
+  .contrib-detail { font-size: 11px; color: var(--mid); line-height: 1.5; }
+  .contrib-pct {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .contrib-pct.pos { color: #2a6e2a; }
+  .contrib-pct.neg { color: #8b1a1a; }
+
+  /* FUND MANAGERS */
+  .fm-toggle {
+    width: 100%;
+    background: none;
+    border: none;
+    border-top: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    padding: 20px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    font-family: 'Instrument Sans', sans-serif;
+    margin-bottom: 0;
+  }
+  .fm-toggle-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--mid);
+  }
+  .fm-toggle-icon {
+    font-family: 'DM Mono', monospace;
+    font-size: 18px;
+    color: var(--mid);
+    line-height: 1;
+  }
+  .fm-content {
+    display: none;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: var(--rule);
+    border: 1px solid var(--rule);
+    border-top: none;
+    margin-bottom: 48px;
+  }
+  .fm-content.open { display: grid; }
+  .fm-cell { background: var(--white); padding: 32px; }
+  .fm-name {
+    font-family: 'DM Serif Display', serif;
+    font-size: 18px;
+    margin-bottom: 4px;
+  }
+  .fm-title {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--mid);
+    margin-bottom: 16px;
+  }
+  .fm-bio { font-size: 12px; line-height: 1.75; color: #333; }
+
+  /* FOOTER */
+  .site-footer {
+    border-top: 1px solid var(--rule);
+    padding: 24px 48px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .footer-disclaimer {
+    font-size: 10px;
+    color: var(--mid);
+    line-height: 1.6;
+    max-width: 680px;
+  }
+  .footer-right {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--light);
+    text-align: right;
+    line-height: 1.6;
+  }
+
+  /* DATA BADGE */
+  .data-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--mid);
+    background: #ebe8e2;
+    padding: 3px 8px;
+    border-radius: 2px;
+    margin-left: 10px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header class="site-header">
+  <div class="logo-block">
+    <span class="logo-name">Emkay Capital Builder</span>
+    <span class="logo-tag">PMS Strategy</span>
+  </div>
+  <div class="header-right">
+    <a href="https://emkayim.com/disclaimer/" class="nav-link">Disclaimer</a>
+    <a href="https://emkayim.com" class="nav-link">emkayim.com</a>
+  </div>
+</header>
+
+<!-- SELECTOR BAR -->
+<div class="selector-bar">
+  <div>
+    <div class="selector-label">Viewing update for</div>
+    <div class="selector-title">Capital Builder <em>PMS</em></div>
+  </div>
+  <div class="month-dropdown-wrap">
+    <select class="month-select" id="monthSelect" onchange="updateDashboard(this.value)">
+      <option value="jan26" selected>January 2026</option>
+      <option value="dec25">December 2025</option>
+      <option value="nov25">November 2025</option>
+    </select>
+    <span class="dropdown-arrow">▼</span>
+  </div>
+</div>
+
+<!-- MAIN -->
+<main class="main">
+
+  <!-- TOP GRID: SECTORS / MARKET CAP / TOP HOLDINGS -->
+  <div class="section-label">Portfolio Composition<span class="data-badge" id="asOfBadge">As on 31.01.2026</span></div>
+
+  <div class="top-grid">
+
+    <!-- SECTOR WEIGHTS -->
+    <div class="top-cell">
+      <div class="cell-label">Sector Weights</div>
+      <div class="stacked-bar-container">
+        <div class="stacked-bar" id="sectorBar">
+          <!-- filled by JS -->
+        </div>
+        <div class="bar-legend" id="sectorLegend"></div>
+      </div>
+    </div>
+
+    <!-- MARKET CAP WEIGHTS -->
+    <div class="top-cell">
+      <div class="cell-label">Market Cap Weights</div>
+      <div class="stacked-bar-container">
+        <div class="stacked-bar" id="marketCapBar"></div>
+        <div class="bar-legend" id="marketCapLegend"></div>
+      </div>
+    </div>
+
+    <!-- TOP HOLDINGS -->
+    <div class="top-cell">
+      <div class="cell-label">Top 5 Holdings</div>
+      <div class="holdings-list" id="holdingsList"></div>
+    </div>
+
+  </div>
+
+  <!-- PERFORMANCE -->
+  <div class="perf-section">
+    <div class="section-label">Performance Update</div>
+    <div class="perf-controls">
+      <div style="font-size:12px; color:var(--mid);">Net of fees & expenses. Benchmark: S&amp;P BSE 500 TRI. Period &gt;1Y annualised.</div>
+      <div class="toggle-group">
+        <button class="toggle-btn active" id="btnTable" onclick="showTable()">Table</button>
+        <button class="toggle-btn" id="btnChart" onclick="showChart()">Chart</button>
+      </div>
+    </div>
+
+    <div class="perf-table-wrap" id="perfTableWrap">
+      <table class="perf-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>1M</th><th>3M</th><th>6M</th><th>1Y</th>
+            <th>2Y</th><th>3Y</th><th>5Y</th>
+            <th>CY-25</th><th>FY-25</th><th>FYTD</th>
+            <th>CAGR Since Apr'13</th>
+          </tr>
+        </thead>
+        <tbody id="perfTableBody"></tbody>
+      </table>
+    </div>
+
+    <div class="perf-chart" id="perfChart">
+      <div class="chart-bars" id="chartBars"></div>
+      <div class="chart-labels" id="chartLabels"></div>
+      <div class="chart-legend">
+        <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--bar1)"></div>Capital Builder</div>
+        <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--bar3)"></div>BSE 500 TRI</div>
+        <div class="chart-legend-item"><div class="chart-legend-swatch" style="background:var(--bar4); border: 1px solid #aaa;"></div>Nifty 50 TRI</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMMENTARY -->
+  <div class="section-label">Commentary</div>
+  <div class="commentary-grid">
+    <div class="commentary-cell">
+      <div class="commentary-title" id="mktComTitle">January 2026 — Market Commentary</div>
+      <div class="commentary-body" id="mktComBody"></div>
+    </div>
+    <div class="commentary-cell">
+      <div class="commentary-title" id="portComTitle">January 2026 — Portfolio Commentary</div>
+      <div class="commentary-body" id="portComBody"></div>
+      <div class="contributor-block" id="contribBlock"></div>
+    </div>
+  </div>
+
+  <!-- FUND MANAGERS -->
+  <button class="fm-toggle" onclick="toggleFM()">
+    <span class="fm-toggle-label">Meet the Fund Managers</span>
+    <span class="fm-toggle-icon" id="fmIcon">+</span>
+  </button>
+  <div class="fm-content" id="fmContent">
+    <div class="fm-cell">
+      <div class="fm-name">Sachin Shah</div>
+      <div class="fm-title">Executive Director & Fund Manager</div>
+      <div class="fm-bio">Sachin Shah is a seasoned investment professional with over 25 years of experience in the Indian equity markets. He leads the flagship Emkay Capital Builder Strategy — a high-conviction, flexi-cap portfolio known for its disciplined, low-churn approach and long-term wealth creation. In the last five years, the strategy has generated a 26.5% CAGR (as on June 30, 2025). Sachin currently manages an AUM of over ₹850 crore. His investment philosophy is rooted in rigorous bottom-up research to uncover high-quality businesses with strong fundamentals.</div>
+    </div>
+    <div class="fm-cell">
+      <div class="fm-name">Kashyap Javeri</div>
+      <div class="fm-title">HOR, Co-Fund Manager</div>
+      <div class="fm-bio">Kashyap Javeri is a fund manager with more than a decade of experience in company and sector research. He brings exceptional insights into stocks and the economy. Prior to joining Emkay Investment Managers, he was a rated BFSI analyst in Emkay Institutional Equities for eight years and also worked with Sharekhan Ltd as midcap analyst. Kashyap brings immense in-depth knowledge across manufacturing, services sectors, banking, and economics.</div>
+    </div>
+  </div>
+
+</main>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-disclaimer">
+    Emkay Capital Builder PMS is benchmarked against S&P BSE 500 TRI. The Nifty 50 TRI is presented for additional comparative insight only. Performance information is not verified by SEBI. The current Portfolio Manager has been managing since April 1, 2013. Returns for periods &gt;1 year are annualised. Net of fees &amp; expenses. Current holdings may or may not be part of future portfolio holdings.
+  </div>
+  <div class="footer-right">
+    Emkay Investment Managers Ltd<br>
+    PMS Reg: INP000004458<br>
+    <a href="/cdn-cgi/l/email-protection" class="__cf_email__" data-cfemail="1a6a7769756a7f687b6e737574695a7f77717b63737734797577">[email&#160;protected]</a>
+  </div>
+</footer>
+
+<script data-cfasync="false" src="/cdn-cgi/scripts/5c5dd728/cloudflare-static/email-decode.min.js"></script><script>
+// ─────────────────────────────────────────────
+// DATA
+// ─────────────────────────────────────────────
+const DATA = {
+  jan26: {
+    asOf: 'As on 31.01.2026',
+    sectors: [
+      { name: 'Financial Services', pct: 30.2, shade: 0 },
+      { name: 'Healthcare',         pct: 17.1, shade: 1 },
+      { name: 'IT',                 pct: 13.8, shade: 2 },
+      { name: 'Auto & Ancillaries', pct: 12.2, shade: 3 },
+      { name: 'E-Commerce',         pct:  5.9, shade: 4 },
+      { name: 'Others',             pct: 20.7, shade: 5 },
+    ],
+    marketCap: [
+      { name: 'Large Cap',       pct: 65.3, shade: 0 },
+      { name: 'Mid Cap',         pct: 23.3, shade: 2 },
+      { name: 'Small Cap',       pct: 10.8, shade: 3 },
+      { name: 'Cash/Equivalent', pct:  0.6, shade: 4 },
+    ],
+    holdings: [
+      { name: 'HDFC Bank Ltd',          pct: 9.4 },
+      { name: 'ICICI Bank Ltd',          pct: 7.9 },
+      { name: "Divi's Laboratories",     pct: 7.5 },
+      { name: 'Federal Bank Ltd',        pct: 6.5 },
+      { name: 'Shriram Finance Ltd',     pct: 6.5 },
+    ],
+    perf: {
+      cb:    [-2.2, -0.8,  3.4, 14.6, 16.1, 22.1, 20.1, 10.4, 11.5, 17.7, 16.6],
+      bse:   [-3.3, -2.6,  1.0,  7.7,  8.7, 16.4, 16.4,  7.6,  6.0,  8.8, 15.0],
+      nifty: [-3.0, -1.5,  2.6,  9.0,  9.3, 14.1, 14.5, 11.9,  6.7,  8.8, 13.7],
+    },
+    mktCom: `<p>January 2026 was a volatile and event-heavy month for Indian markets, shaped by global trade developments, currency movements, foreign flows, and evolving policy expectations.</p><p>Indian equities began the year cautiously, with indices under pressure from persistent foreign portfolio outflows, a strong US dollar, and elevated global uncertainty — particularly in mid- and small-cap segments.</p><p>The Indian rupee slid to a record low, marking its worst monthly decline in over three years. The RBI intervened to smooth volatility but could not fully prevent the depreciation.</p><p>Sentiment improved materially in the latter half as India concluded a long-awaited free-trade agreement with the EU on 27 January, ending nearly two decades of negotiations. Late-month progress on India-US tariff cooperation added further momentum. The Union Budget for FY2026, unveiled in early February, reinforced expectations of continued public capex and fiscal discipline.</p>`,
+    portCom: `<p>The Capital Builder strategy delivered <strong>−2.2%</strong> in January 2026, outperforming the BSE 500 TRI which declined by −3.3%.</p>`,
+    contributors: [
+      { name: 'Federal Bank', pct: '+8.0%', detail: 'Steady earnings, better NIM visibility, sector strength in private banks.', type: 'pos' },
+      { name: 'HCL Technologies', pct: '+4.3%', detail: 'Resilient Q3 performance, solid deal wins, improving global tech sentiment.', type: 'pos' },
+    ],
+    detractors: [
+      { name: 'HDFC Bank', pct: '−6.3%', detail: 'Concerns over NIM compression, funding costs, post-merger return ratios.', type: 'neg' },
+      { name: 'Laurus Labs', pct: '−18.9%', detail: 'Profit-booking after a strong run-up, despite improved FY26 guidance.', type: 'neg' },
+    ],
+  },
+
+  dec25: {
+    asOf: 'As on 31.12.2025',
+    sectors: [
+      { name: 'Financial Services', pct: 28.5, shade: 0 },
+      { name: 'Healthcare',         pct: 18.3, shade: 1 },
+      { name: 'IT',                 pct: 14.2, shade: 2 },
+      { name: 'Auto & Ancillaries', pct: 11.8, shade: 3 },
+      { name: 'E-Commerce',         pct:  6.1, shade: 4 },
+      { name: 'Others',             pct: 21.1, shade: 5 },
+    ],
+    marketCap: [
+      { name: 'Large Cap',       pct: 63.1, shade: 0 },
+      { name: 'Mid Cap',         pct: 24.6, shade: 2 },
+      { name: 'Small Cap',       pct: 11.2, shade: 3 },
+      { name: 'Cash/Equivalent', pct:  1.1, shade: 4 },
+    ],
+    holdings: [
+      { name: 'HDFC Bank Ltd',          pct: 10.1 },
+      { name: 'ICICI Bank Ltd',          pct:  7.5 },
+      { name: "Divi's Laboratories",     pct:  6.9 },
+      { name: 'Federal Bank Ltd',        pct:  6.3 },
+      { name: 'Shriram Finance Ltd',     pct:  6.0 },
+    ],
+    perf: {
+      cb:    [ 1.4,  2.1,  5.2, 18.3, 17.4, 23.5, 21.0, 12.6, 11.5, 19.2, 16.8],
+      bse:   [ 0.2, -0.3,  2.4,  9.8,  9.2, 17.1, 17.0,  8.9,  6.0,  9.6, 15.2],
+      nifty: [ 0.5,  0.1,  3.8, 10.5, 10.0, 14.8, 15.0, 13.2,  6.7,  9.5, 13.9],
+    },
+    mktCom: `<p>December 2025 saw Indian markets navigate a mixed macro environment. Global central bank signals dominated early in the month, with the US Fed maintaining a cautious tone on rate cuts that briefly dampened risk appetite.</p><p>Domestic macro remained broadly supportive. Headline inflation edged lower while GST collections sustained strong year-on-year growth, underpinning corporate earnings expectations. The mid- and small-cap segments continued to show resilience relative to large-caps.</p><p>FII flows turned marginally positive in the second half, providing a lift to benchmark indices. The rupee remained range-bound with modest depreciation pressure as the calendar year drew to a close.</p>`,
+    portCom: `<p>The Capital Builder strategy delivered <strong>+1.4%</strong> in December 2025, outperforming the BSE 500 TRI which rose by +0.2%.</p>`,
+    contributors: [
+      { name: 'Divi\'s Laboratories', pct: '+6.1%', detail: 'Strong Q2 numbers and positive guidance on API segment recovery.', type: 'pos' },
+      { name: 'Shriram Finance', pct: '+4.8%', detail: 'Robust disbursement growth and stable asset quality drove sentiment.', type: 'pos' },
+    ],
+    detractors: [
+      { name: 'ICICI Bank', pct: '−2.1%', detail: 'Minor pullback after a strong multi-month run; fundamentals remain solid.', type: 'neg' },
+      { name: 'Zomato', pct: '−5.3%', detail: 'Profit-booking and concerns over elevated competitive intensity in quick-commerce.', type: 'neg' },
+    ],
+  },
+
+  nov25: {
+    asOf: 'As on 30.11.2025',
+    sectors: [
+      { name: 'Financial Services', pct: 27.9, shade: 0 },
+      { name: 'Healthcare',         pct: 16.8, shade: 1 },
+      { name: 'IT',                 pct: 15.0, shade: 2 },
+      { name: 'Auto & Ancillaries', pct: 12.5, shade: 3 },
+      { name: 'E-Commerce',         pct:  6.5, shade: 4 },
+      { name: 'Others',             pct: 21.3, shade: 5 },
+    ],
+    marketCap: [
+      { name: 'Large Cap',       pct: 61.8, shade: 0 },
+      { name: 'Mid Cap',         pct: 25.4, shade: 2 },
+      { name: 'Small Cap',       pct: 11.6, shade: 3 },
+      { name: 'Cash/Equivalent', pct:  1.2, shade: 4 },
+    ],
+    holdings: [
+      { name: 'HDFC Bank Ltd',          pct: 10.3 },
+      { name: 'ICICI Bank Ltd',          pct:  7.2 },
+      { name: "Divi's Laboratories",     pct:  6.5 },
+      { name: 'Federal Bank Ltd',        pct:  6.2 },
+      { name: 'HCL Technologies',        pct:  5.8 },
+    ],
+    perf: {
+      cb:    [-1.8, -0.4,  4.1, 16.2, 15.9, 22.8, 20.5, 11.2, 11.5, 18.0, 16.7],
+      bse:   [-2.1, -1.0,  1.8,  8.5,  8.9, 16.9, 16.7,  8.2,  6.0,  9.0, 15.1],
+      nifty: [-1.9, -0.8,  3.0,  9.3,  9.6, 14.4, 14.8, 12.5,  6.7,  8.9, 13.8],
+    },
+    mktCom: `<p>November 2025 was characterised by choppy trading across Indian indices. Global risk-off sentiment, driven by uncertainty around the US presidential transition and dollar strength, weighed on emerging market flows including India.</p><p>Domestically, Q2 FY26 earnings season concluded with mixed results. Banking and financial services broadly met expectations, while IT services showed early signs of demand stabilisation. Auto sector reported healthy volumes despite elevated interest rates.</p><p>The RBI held rates steady at its November MPC meeting, maintaining an accommodative stance. Markets absorbed this with limited reaction, looking ahead to anticipated easing cycles in 2026.</p>`,
+    portCom: `<p>The Capital Builder strategy delivered <strong>−1.8%</strong> in November 2025, outperforming the BSE 500 TRI which declined by −2.1%.</p>`,
+    contributors: [
+      { name: 'HCL Technologies', pct: '+5.2%', detail: 'Positive deal wins and improving IT discretionary spend signalled recovery.', type: 'pos' },
+      { name: 'Federal Bank', pct: '+3.6%', detail: 'NIM stabilisation and strong deposit growth provided a catalyst.', type: 'pos' },
+    ],
+    detractors: [
+      { name: 'HDFC Bank', pct: '−3.8%', detail: 'Continued NIM headwinds post-merger integration dampened sentiment.', type: 'neg' },
+      { name: 'Mankind Pharma', pct: '−4.2%', detail: 'Valuation concerns after a strong YTD run led to profit-booking.', type: 'neg' },
+    ],
+  },
+};
+
+const SHADES = ['#1a1a1a','#3d3d3d','#636363','#8c8c8c','#b0b0b0','#d4d4d4'];
+const PERF_COLS = ['1M','3M','6M','1Y','2Y','3Y','5Y','CY-25','FY-25','FYTD','CAGR'];
+
+// ─────────────────────────────────────────────
+// RENDER
+// ─────────────────────────────────────────────
+function updateDashboard(key) {
+  const d = DATA[key];
+  document.getElementById('asOfBadge').textContent = d.asOf;
+
+  // Month label in commentary titles
+  const monthLabel = document.getElementById('monthSelect').options[document.getElementById('monthSelect').selectedIndex].text;
+  document.getElementById('mktComTitle').textContent = monthLabel + ' — Market Commentary';
+  document.getElementById('portComTitle').textContent = monthLabel + ' — Portfolio Commentary';
+
+  renderStackedBar('sectorBar', 'sectorLegend', d.sectors);
+  renderStackedBar('marketCapBar', 'marketCapLegend', d.marketCap);
+  renderHoldings(d.holdings);
+  renderPerfTable(d.perf);
+  renderPerfChart(d.perf);
+  document.getElementById('mktComBody').innerHTML = d.mktCom;
+  document.getElementById('portComBody').innerHTML = d.portCom;
+  renderContributors(d.contributors, d.detractors);
+}
+
+function renderStackedBar(barId, legendId, items) {
+  const bar = document.getElementById(barId);
+  const legend = document.getElementById(legendId);
+  bar.innerHTML = '';
+  legend.innerHTML = '';
+  items.forEach(item => {
+    const seg = document.createElement('div');
+    seg.className = 'bar-segment ' + (item.shade <= 2 ? 'dark' : 'light');
+    seg.style.width = item.pct + '%';
+    seg.style.background = SHADES[item.shade];
+    // Show % if segment wide enough (>= 6%)
+    seg.textContent = item.pct >= 6 ? item.pct + '%' : '';
+    bar.appendChild(seg);
+
+    const chip = document.createElement('div');
+    chip.className = 'legend-chip';
+    chip.innerHTML = `<div class="legend-dot" style="background:${SHADES[item.shade]}"></div><span class="legend-name">${item.name}</span>`;
+    legend.appendChild(chip);
+  });
+}
+
+function renderHoldings(holdings) {
+  const list = document.getElementById('holdingsList');
+  list.innerHTML = '';
+  holdings.forEach((h, i) => {
+    const row = document.createElement('div');
+    row.className = 'holding-row';
+    row.innerHTML = `
+      <div class="holding-left">
+        <span class="holding-rank">${String(i+1).padStart(2,'0')}</span>
+        <span class="holding-name">${h.name}</span>
+      </div>
+      <span class="holding-pct">${h.pct}%</span>`;
+    list.appendChild(row);
+  });
+}
+
+function fmt(v) {
+  const cls = v > 0 ? 'positive' : v < 0 ? 'negative' : '';
+  const sign = v > 0 ? '+' : '';
+  return `<td class="${cls}">${sign}${v.toFixed(1)}</td>`;
+}
+
+function renderPerfTable(perf) {
+  const body = document.getElementById('perfTableBody');
+  const rows = [
+    { label: 'Capital Builder — TWRR', data: perf.cb,    cls: '' },
+    { label: 'BSE 500 TRI',            data: perf.bse,   cls: 'benchmark' },
+    { label: 'Nifty 50 TRI',           data: perf.nifty, cls: 'benchmark' },
+  ];
+  body.innerHTML = rows.map(r =>
+    `<tr class="${r.cls}"><td>${r.label}</td>${r.data.map(fmt).join('')}</tr>`
+  ).join('');
+}
+
+function renderPerfChart(perf) {
+  const container = document.getElementById('chartBars');
+  const labelsEl = document.getElementById('chartLabels');
+  container.innerHTML = '';
+  labelsEl.innerHTML = '';
+
+  // Find range
+  const allVals = [...perf.cb, ...perf.bse, ...perf.nifty];
+  const maxV = Math.max(...allVals);
+  const minV = Math.min(...allVals);
+  const totalRange = maxV - minV;
+  const totalH = 160;
+  const zeroPos = (maxV / totalRange) * totalH;
+
+  PERF_COLS.forEach((col, i) => {
+    const group = document.createElement('div');
+    group.className = 'chart-group';
+
+    [[perf.cb[i], SHADES[0]], [perf.bse[i], SHADES[2]], [perf.nifty[i], '#ccc']].forEach(([val, color]) => {
+      const bar = document.createElement('div');
+      bar.className = 'chart-bar' + (val < 0 ? ' neg' : '');
+      const h = Math.abs(val / totalRange) * totalH;
+      bar.style.height = h + 'px';
+      bar.style.background = color;
+      bar.style.marginTop = val >= 0 ? (zeroPos - h) + 'px' : zeroPos + 'px';
+      bar.title = `${val > 0 ? '+' : ''}${val.toFixed(1)}%`;
+      group.appendChild(bar);
+    });
+    container.appendChild(group);
+
+    const label = document.createElement('div');
+    label.className = 'chart-label';
+    label.textContent = col;
+    labelsEl.appendChild(label);
+  });
+}
+
+function renderContributors(contribs, detractors) {
+  const block = document.getElementById('contribBlock');
+  const makeItems = (arr) => arr.map(c => `
+    <div class="contrib-item">
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span class="contrib-name">${c.name}</span>
+        <span class="contrib-pct ${c.type}">${c.pct}</span>
+      </div>
+      <div class="contrib-detail">${c.detail}</div>
+    </div>`).join('');
+
+  block.innerHTML = `
+    <div class="contrib-row" style="gap:24px;">
+      <div style="flex:1;">
+        <div class="contrib-label">Key Contributors</div>
+        ${makeItems(contribs)}
+      </div>
+      <div style="width:1px;background:var(--rule);"></div>
+      <div style="flex:1;">
+        <div class="contrib-label">Key Detractors</div>
+        ${makeItems(detractors)}
+      </div>
+    </div>`;
+}
+
+// ─────────────────────────────────────────────
+// TOGGLE
+// ─────────────────────────────────────────────
+function showTable() {
+  document.getElementById('perfTableWrap').classList.remove('hidden');
+  document.getElementById('perfChart').classList.remove('visible');
+  document.getElementById('btnTable').classList.add('active');
+  document.getElementById('btnChart').classList.remove('active');
+}
+function showChart() {
+  document.getElementById('perfTableWrap').classList.add('hidden');
+  document.getElementById('perfChart').classList.add('visible');
+  document.getElementById('btnChart').classList.add('active');
+  document.getElementById('btnTable').classList.remove('active');
+}
+
+function toggleFM() {
+  const c = document.getElementById('fmContent');
+  const icon = document.getElementById('fmIcon');
+  const open = c.classList.toggle('open');
+  icon.textContent = open ? '−' : '+';
+}
+
+updateDashboard('jan26');
+showChart();
+</script>
+</body>
+</html>
